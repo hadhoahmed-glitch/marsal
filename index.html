@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>مرسال</title>
+  <link rel="icon" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- شاشة تسجيل الدخول -->
+  <main id="auth" hidden>
+    <div class="auth-card">
+      <img src="/static/logo.svg" alt="" class="logo">
+      <h1>مرسال</h1>
+
+      <form id="step-phone" class="step">
+        <h2>تسجيل الدخول أو إنشاء حساب</h2>
+        <p>أدخل رقم الموبايل، وهنبعتلك كود تحقق من 6 أرقام.</p>
+        <label for="country">الدولة</label>
+        <select id="country">
+          <option value="+20">مصر (+20)</option>
+          <option value="+966">السعودية (+966)</option>
+          <option value="+971">الإمارات (+971)</option>
+          <option value="+965">الكويت (+965)</option>
+          <option value="+974">قطر (+974)</option>
+          <option value="+973">البحرين (+973)</option>
+          <option value="+968">عُمان (+968)</option>
+          <option value="+962">الأردن (+962)</option>
+          <option value="+961">لبنان (+961)</option>
+          <option value="+964">العراق (+964)</option>
+          <option value="+970">فلسطين (+970)</option>
+          <option value="+963">سوريا (+963)</option>
+          <option value="+967">اليمن (+967)</option>
+          <option value="+249">السودان (+249)</option>
+          <option value="+218">ليبيا (+218)</option>
+          <option value="+216">تونس (+216)</option>
+          <option value="+213">الجزائر (+213)</option>
+          <option value="+212">المغرب (+212)</option>
+        </select>
+        <label for="phone">رقم الموبايل</label>
+        <input id="phone" type="tel" dir="ltr" autocomplete="tel-national" placeholder="01012345678" required>
+        <button class="primary">إرسال الكود</button>
+      </form>
+
+      <form id="step-code" class="step" hidden>
+        <h2>تأكيد الرقم</h2>
+        <p id="code-hint"></p>
+        <label for="code">كود التحقق</label>
+        <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" required>
+        <button class="primary">تأكيد</button>
+        <button type="button" class="link back">تغيير الرقم</button>
+        <button type="button" class="link" id="resend">إعادة إرسال الكود</button>
+      </form>
+
+      <form id="step-pin" class="step" hidden>
+        <h2>التحقق بخطوتين</h2>
+        <p>حسابك محمي برمز PIN. أدخل الرمز المكون من 6 أرقام.</p>
+        <label for="pin">رمز PIN</label>
+        <input id="pin" class="code" type="password" inputmode="numeric" maxlength="6" dir="ltr" required>
+        <button class="primary">دخول</button>
+        <button type="button" class="link back">رجوع</button>
+      </form>
+
+      <form id="step-profile" class="step" hidden>
+        <h2>بيانات الحساب</h2>
+        <label for="reg-name">الاسم</label>
+        <input id="reg-name" maxlength="40" autocomplete="name" required>
+        <label for="reg-about">نبذة (اختياري)</label>
+        <input id="reg-about" maxlength="140">
+        <label for="reg-pin">رمز PIN للتحقق بخطوتين (اختياري، 6 أرقام)</label>
+        <input id="reg-pin" type="password" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="new-password">
+        <details>
+          <summary>شروط الاستخدام وسياسة الخصوصية</summary>
+          <p>تلتزم بعدم استخدام الخدمة في الإزعاج أو الاحتيال أو نشر محتوى مخالف للقانون. يتم حفظ رقمك واسمك ورسائلك وملفاتك على خادم الخدمة، والرسائل غير مشفرة من الطرف للطرف.</p>
+        </details>
+        <label class="check"><input id="reg-terms" type="checkbox" required> أوافق على الشروط وسياسة الخصوصية</label>
+        <button class="primary">إنشاء الحساب</button>
+      </form>
+      <p class="error" id="auth-error" role="alert"></p>
+    </div>
+  </main>
+
+  <!-- التطبيق -->
+  <div id="app" hidden>
+    <aside>
+      <header>
+        <button id="btn-settings" class="bare" title="الإعدادات"><span id="my-avatar"></span></button>
+        <strong class="grow">مرسال</strong>
+        <button id="btn-new-chat" title="محادثة جديدة">✏️</button>
+        <button id="btn-new-group" title="مجموعة جديدة">👥</button>
+        <button id="btn-theme" title="الوضع الليلي">🌓</button>
+      </header>
+      <nav>
+        <button id="tab-chats" class="active">المحادثات</button>
+        <button id="tab-status">الحالة</button>
+      </nav>
+      <input id="filter" type="search" placeholder="بحث في المحادثات" aria-label="بحث">
+      <ul id="chat-list"></ul>
+      <ul id="status-list" hidden></ul>
+    </aside>
+
+    <section id="conversation">
+      <div id="empty"><img src="/static/logo.svg" alt=""><p>اختار محادثة أو ابدأ واحدة جديدة</p></div>
+      <div id="chat" hidden>
+        <header>
+          <button id="btn-back" title="رجوع">➡️</button>
+          <span id="chat-avatar"></span>
+          <button id="chat-info" class="bare grow"><strong id="chat-title"></strong><small id="chat-sub"></small></button>
+          <button id="btn-voice-call" title="مكالمة صوتية">📞</button>
+          <button id="btn-video-call" title="مكالمة فيديو">📹</button>
+          <button id="btn-search" title="بحث">🔍</button>
+        </header>
+        <div id="messages"></div>
+        <div id="reply-bar" hidden><span id="reply-text" class="grow"></span><button id="reply-cancel" title="إلغاء">✖</button></div>
+        <div id="emoji-panel" hidden></div>
+        <form id="composer">
+          <button type="button" id="btn-emoji" title="إيموجي">😊</button>
+          <button type="button" id="btn-attach" title="إرفاق">📎</button>
+          <input id="file-input" type="file" hidden>
+          <textarea id="text" rows="1" placeholder="اكتب رسالة" maxlength="4000" aria-label="رسالة"></textarea>
+          <button type="button" id="btn-record" title="رسالة صوتية">🎤</button>
+          <button class="primary" title="إرسال">إرسال</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="dialog"><div id="dialog-body"></div></dialog>
+
+  <div id="story" hidden></div>
+
+  <div id="call" hidden>
+    <video id="remote-video" autoplay playsinline></video>
+    <video id="local-video" autoplay playsinline muted></video>
+    <div class="call-info"><strong id="call-name"></strong><span id="call-state"></span></div>
+    <div class="call-actions">
+      <button id="call-accept" class="accept">رد</button>
+      <button id="call-mute">كتم</button>
+      <button id="call-end" class="danger">إنهاء</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
